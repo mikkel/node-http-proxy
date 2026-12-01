@@ -7,6 +7,7 @@
  */
 
 var assert = require('assert'),
+    httpServer = require('http'),
     https = require('https'),
     async = require('async'),
     io = require('socket.io'),
@@ -36,7 +37,10 @@ exports.createServerPair = function (options, callback) {
     // 2. Create the proxy server
     //
     function createTarget(next) {
-      http.createProxyServer(options.proxy, next);
+      http.createProxyServer(options.proxy, function (err, server) {
+        if (server) server.unref();
+        next(err, server);
+      });
     }
   ], callback);
 };
@@ -65,9 +69,11 @@ exports.createServer = function (options, callback) {
 // will expect `options.input` and then send `options.output`.
 //
 exports.createSocketIoServer = function (options, callback) {
-  var server = protocols.target === 'https'
-    ? io.listen(options.port, helpers.https, callback)
-    : io.listen(options.port, callback);
+  var listener = protocols.target === 'https'
+    ? https.createServer(helpers.https)
+    : httpServer.createServer();
+  var server = new io.Server(listener);
+  listener.listen(options.port, callback).unref();
 
   server.sockets.on('connection', function (socket) {
     socket.on('incoming', function (data) {
@@ -88,20 +94,11 @@ exports.createSocketIoServer = function (options, callback) {
 // will expect `options.input` and then send `options.output`.
 //
 exports.createWsServer = function (options, callback) {
-  var server,
-      wss;
-
-  if (protocols.target === 'https') {
-    server = https.createServer(helpers.https, function (req, res) {
-      req.writeHead(200);
-      req.end();
-    }).listen(options.port, callback);
-
-    wss = new ws.Server({ server: server });
-  }
-  else {
-    wss = new ws.Server({ port: options.port }, callback);
-  }
+  var listener = protocols.target === 'https'
+    ? https.createServer(helpers.https)
+    : httpServer.createServer();
+  var wss = new ws.Server({ server: listener });
+  listener.listen(options.port, callback).unref();
 
   wss.on('connection', function (socket) {
     socket.on('message', function (data) {

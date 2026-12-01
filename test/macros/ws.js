@@ -29,8 +29,12 @@ exports.assertSendReceive = function (options) {
   if (!options.raw) {
     return {
       topic: function () {
-        var socket = io.connect(options.uri);
-        socket.on('outgoing', this.callback.bind(this, null));
+        var socket = io.connect(options.uri, { transports: ['websocket'], forceNew: true });
+        var done = this.callback;
+        socket.once('outgoing', function (data) {
+          socket.disconnect();
+          done(null, data);
+        });
         socket.emit('incoming', options.input);
       },
       "should send input and receive output": function (_, data) {
@@ -42,7 +46,11 @@ exports.assertSendReceive = function (options) {
   return {
     topic: function () {
       var socket = new WebSocket(options.uri);
-      socket.on('message', this.callback.bind(this, null));
+      var done = this.callback;
+      socket.once('message', function (data) {
+        socket.close();
+        done(null, data.toString());
+      });
       socket.on('open', function () {
         socket.send(options.input);
       });
