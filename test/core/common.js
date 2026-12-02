@@ -27,7 +27,7 @@ exports.fixturesDir = path.join(exports.testDir, 'fixtures');
 exports.libDir = path.join(exports.testDir, '../lib');
 exports.tmpDir = path.join(exports.testDir, 'tmp');
 exports.PORT = 12346;
-exports.PROXY_PORT = 1234567;
+exports.PROXY_PORT = 12500;
 
 if (process.platform === 'win32') {
   exports.PIPE = '\\\\.\\pipe\\libuv-test';
@@ -37,6 +37,8 @@ if (process.platform === 'win32') {
 
 var util = require('util');
 for (var i in util) exports[i] = util[i];
+exports.error = console.error;
+exports.debug = console.error;
 //for (var i in exports) global[i] = exports[i];
 
 function protoCtrChain(o) {
@@ -78,75 +80,13 @@ exports.spawnPwd = function(options) {
 // Turn this off if the test should not check for global leaks.
 exports.globalCheck = true;
 
+var initialGlobals = Object.keys(global);
 process.on('exit', function() {
   if (!exports.globalCheck) return;
-  var knownGlobals = [setTimeout,
-                      setInterval,
-                      clearTimeout,
-                      clearInterval,
-                      console,
-                      Buffer,
-                      process,
-                      global];
-
-  if (global.setImmediate) {
-    knownGlobals.push(setImmediate);
-    knownGlobals.push(clearImmediate);
-  }
-
-  if (global.errno) {
-    knownGlobals.push(errno);
-  }
-
-  if (global.gc) {
-    knownGlobals.push(gc);
-  }
-
-  if (global.DTRACE_HTTP_SERVER_RESPONSE) {
-    knownGlobals.push(DTRACE_HTTP_SERVER_RESPONSE);
-    knownGlobals.push(DTRACE_HTTP_SERVER_REQUEST);
-    knownGlobals.push(DTRACE_HTTP_CLIENT_RESPONSE);
-    knownGlobals.push(DTRACE_HTTP_CLIENT_REQUEST);
-    knownGlobals.push(DTRACE_NET_STREAM_END);
-    knownGlobals.push(DTRACE_NET_SERVER_CONNECTION);
-    knownGlobals.push(DTRACE_NET_SOCKET_READ);
-    knownGlobals.push(DTRACE_NET_SOCKET_WRITE);
-  }
-
-  if (global.ArrayBuffer) {
-    knownGlobals.push(ArrayBuffer);
-    knownGlobals.push(Int8Array);
-    knownGlobals.push(Uint8Array);
-    knownGlobals.push(Int16Array);
-    knownGlobals.push(Uint16Array);
-    knownGlobals.push(Int32Array);
-    knownGlobals.push(Uint32Array);
-    knownGlobals.push(Float32Array);
-    knownGlobals.push(Float64Array);
-    knownGlobals.push(DataView);
-
-    if (global.Uint8ClampedArray) {
-      knownGlobals.push(Uint8ClampedArray);
-    }
-  }
-
-  for (var x in global) {
-    var found = false;
-
-    for (var y in knownGlobals) {
-      if (global[x] === knownGlobals[y]) {
-        found = true;
-        break;
-      }
-    }
-
-    if (!found) {
-      console.error('Unknown global: %s', x);
-      assert.ok(false, 'Unknown global found');
-    }
-  }
+  Object.keys(global).forEach(function (name) {
+    assert.ok(initialGlobals.indexOf(name) !== -1, 'Unknown global: ' + name);
+  });
 });
-
 
 var mustCallChecks = [];
 

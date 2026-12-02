@@ -48,6 +48,7 @@ server.listen(common.PORT, function() {
       'Connection': 'Keep-alive'
     }
   }, function(res) {
+    res.resume();
     res.on('end', function() {
       if (++responses < expected) {
         callee();

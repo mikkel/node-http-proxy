@@ -43,6 +43,7 @@ server.listen(common.PORT, function() {
     path: '/'
   }, function(response) {
     common.error('response start');
+    response.resume();
     response.on('end', function() {
       common.error('response end');
       gotEnd = true;

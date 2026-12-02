@@ -46,6 +46,7 @@ server.on('listening', function() {
     path: '/'
   }, function(res) {
     common.error('response');
+    res.resume();
     res.on('end', function() {
       common.error('response end');
       server.close();

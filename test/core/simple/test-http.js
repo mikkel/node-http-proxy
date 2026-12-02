@@ -52,6 +52,7 @@ var server = http.Server(function(req, res) {
     this.close();
   }
 
+  req.resume();
   req.on('end', function() {
     res.writeHead(200, {'Content-Type': 'text/plain'});
     res.write('The path was ' + url.parse(req.url).pathname);
