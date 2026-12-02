@@ -43,7 +43,7 @@ catch (ex) {
 // Create the target HTTP server and setup
 // socket.io on it.
 //
-var server = io.listen(8080);
+var server = new io.Server(8080);
 server.sockets.on('connection', function (client) {
   util.debug('Got websocket connection');
 

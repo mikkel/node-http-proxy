@@ -38,7 +38,7 @@ var testTimeout = 15000;
 var results = {};
 
 function runTest(test, callback) {
-  var child = spawn(path.join(__dirname, 'run-single'), [ test ]);
+  var child = spawn(path.join(__dirname, 'run-single'), [ test ], { stdio: 'inherit' });
 
   var killTimeout = setTimeout(function () {
     child.kill();
@@ -84,6 +84,7 @@ async.forEachSeries(tests, runTest, function () {
   console.log('\nSummary:'.bold);
   console.log(('  ' + ok.length + '\tpassed tests').green);
   console.log(('  ' + failed.length + '\tfailed tests').red);
+  if (failed.length) process.exitCode = 1;
 });
 
 // vim:filetype=javascript

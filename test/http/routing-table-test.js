@@ -89,6 +89,7 @@ vows.describe(helpers.describe('routing-table')).addBatch({
           });
         },
         "should receive 'hello from dynamic.com'": function (err, res, body) {
+          fs.unwatchFile(routeFile);
           assert.equal(body, 'hello from dynamic.com');
         }
       }

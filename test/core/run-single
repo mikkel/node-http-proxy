@@ -63,8 +63,13 @@ proxy.on('listening', function () {
 });
 
 process.on('SIGTERM', function () {
-  testProcess.kill();
-  process.exit(1);
+  if (testProcess) {
+    testProcess.removeAllListeners('exit');
+    testProcess.once('exit', function () { process.exit(1); });
+    testProcess.kill();
+  } else {
+    process.exit(1);
+  }
 });
 
 // vim:filetype=javascript

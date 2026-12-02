@@ -54,6 +54,7 @@ function nextTest() {
     console.log('client: expected status: ' + test);
     console.log('client: statusCode: ' + response.statusCode);
     assert.equal(response.statusCode, test);
+    response.resume();
     response.on('end', function() {
       testsComplete++;
       testIdx += 1;

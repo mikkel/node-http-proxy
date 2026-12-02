@@ -24,8 +24,7 @@
 
 */
 
-var util = require('util'),
-    colors = require('colors'),
+var colors = require('colors'),
     http = require('http'),
     httpProxy = require('../../lib/node-http-proxy');
 
@@ -47,5 +46,5 @@ http.createServer(function (req, res) {
   res.end();
 }).listen(9000);
 
-util.puts('http proxy server '.blue + 'started '.green.bold + 'on port '.blue + '8001 '.yellow + 'with proxy table'.magenta.underline);
-util.puts('http server '.blue + 'started '.green.bold + 'on port '.blue + '9000 '.yellow);
+console.log('http proxy server '.blue + 'started '.green.bold + 'on port '.blue + '8001 '.yellow + 'with proxy table'.magenta.underline);
+console.log('http server '.blue + 'started '.green.bold + 'on port '.blue + '9000 '.yellow);

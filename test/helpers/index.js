@@ -9,19 +9,38 @@
 var fs = require('fs'),
     path = require('path');
 
-var fixturesDir = path.join(__dirname, '..', 'fixtures');
+var testCredentials;
 
 //
-// @https {Object}
-// Returns the necessary `https` credentials.
+// Generate a disposable, self-signed localhost certificate for the TLS examples and tests.
 //
 Object.defineProperty(exports, 'https', {
   get: function () {
-    delete this.https;
-    return this.https = {
-      key:  fs.readFileSync(path.join(fixturesDir, 'agent2-key.pem'), 'utf8'),
-      cert: fs.readFileSync(path.join(fixturesDir, 'agent2-cert.pem'), 'utf8')
-    };
+    if (!testCredentials) {
+      var directory = fs.mkdtempSync(path.join(require('os').tmpdir(), 'node-http-proxy-test-'));
+      var key = path.join(directory, 'key.pem');
+      var cert = path.join(directory, 'cert.pem');
+      try {
+        require('child_process').execFileSync('openssl', [
+          'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
+          '-subj', '/CN=localhost', '-addext',
+          'subjectAltName=IP:127.0.0.1,DNS:localhost,' +
+            ['unknown.com','foo.com','bar.com','baz.com','dynamic.com','pizza.com','test.com',
+             'blah.com','bleh.com','icanhaz.com','latency.com'].map(function (name) {
+              return 'DNS:' + name;
+            }).join(','),
+          '-keyout', key, '-out', cert
+        ], { stdio: 'ignore' });
+        testCredentials = {key: fs.readFileSync(key), cert: fs.readFileSync(cert)};
+        var tls = require('tls');
+        if (tls.setDefaultCACertificates) {
+          tls.setDefaultCACertificates(tls.getCACertificates('default').concat(testCredentials.cert.toString()));
+        }
+      } finally {
+        fs.rmSync(directory, {recursive: true, force: true});
+      }
+    }
+    return testCredentials;
   }
 });
 

@@ -71,6 +71,7 @@ exports.createServer = function (options, callback) {
     : http.createServer(requestHandler);
 
   server.listen(options.port, function () {
+    this.unref();
     callback(null, this);
   });
 };
@@ -96,6 +97,7 @@ exports.createProxyServer = function (options, callback) {
     return httpProxy
       .createServer(options.proxy)
       .listen(options.port, function () {
+        this.unref();
         callback(null, this);
       });
   }
@@ -129,6 +131,7 @@ exports.createProxyServer = function (options, callback) {
     : http.createServer(requestHandler);
 
   server.listen(options.port, function () {
+    this.unref();
     callback(null, this);
   });
 };

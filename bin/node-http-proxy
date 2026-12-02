@@ -21,7 +21,7 @@ var help = [
 ].join('\n');
 
 if (argv.h || argv.help || Object.keys(argv).length === 2) {
-  return util.puts(help);
+  return console.log(help);
 }
 
 var location, config = {},
@@ -37,7 +37,7 @@ if (argv.config) {
     var data = fs.readFileSync(argv.config);
     config = JSON.parse(data.toString());
   } catch (ex) {
-    util.puts('Error starting node-http-proxy: ' + ex);
+    console.log('Error starting node-http-proxy: ' + ex);
     process.exit(1);
   }
 }
@@ -73,7 +73,7 @@ else if (config.router) {
   server = httpProxy.createServer(config);
 }
 else {
-  return util.puts(help);
+  return console.log(help);
 }
 
 //
@@ -89,5 +89,5 @@ if (host) {
 // Notify that the server is started
 //
 if (!config.silent) {
-  util.puts('node-http-proxy server now listening on port: ' + port);
+  console.log('node-http-proxy server now listening on port: ' + port);
 }

@@ -71,8 +71,11 @@ exports.shouldHaveDeps = function () {
 exports.shouldRequire = function (file) {
   return {
     "should have no errors": function () {
-      try { assert.isObject(require(file)) }
-      catch (ex) { assert.isNull(ex) }
+      // Each example starts real listeners, often on the same demo ports.
+      var result = require('child_process').spawnSync(process.execPath, [
+        '-e', 'require(process.argv[1]); setImmediate(function () { process.exit(0); });', file
+      ], { encoding: 'utf8', timeout: 10000 });
+      assert.equal(result.status, 0, result.stderr);
     }
   };
 };
